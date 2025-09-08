@@ -2,21 +2,8 @@ from rest_framework import serializers
 from .models import *
 
 
-class PatientSerializer(serializers.ModelSerializer):
 
-    class Meta:
-        model = Patient
-        fields = [
-             
-            'name',
-            'age',
-            'sexe',
-            'adress',
-            'num_tel',
-            'email',
-            'nationalite',
-            'photo_profil'
-        ]
+
         
 class MedecinSerializer(serializers.ModelSerializer):
 
@@ -36,6 +23,9 @@ class MedecinSerializer(serializers.ModelSerializer):
             'date_inscription'
         ]
 class MedicamentSerializer(serializers.ModelSerializer):
+    medecin = MedecinSerializer(read_only=True)
+    patient = serializers.StringRelatedField()
+    medecin = serializers.StringRelatedField()
 
     class Meta:
         model = Medicament
@@ -48,25 +38,26 @@ class MedicamentSerializer(serializers.ModelSerializer):
             'medecin'
         ]
 class PrescriptionSerializer(serializers.ModelSerializer):
+     medecins = MedecinSerializer(many=True, read_only=True)
      medecins = serializers.StringRelatedField(many=True)
      medicaments = serializers.StringRelatedField(many=True)
 
      class Meta:
         model = Prescription
+
         fields = [
-            
-            'name',
             'medecins',
             'date_prescription',
             'diagnostics',
-            'general_instr',
-            'medicament',
+             'medicaments',
             'document_associe',
             'nmbre_renouvellable',
             'date_expiration']
         
 
 class MeetingSerializer(serializers.ModelSerializer):
+    medecin = MedecinSerializer(read_only=True)
+    patient = serializers.StringRelatedField()
 
     class Meta:
         model = Meeting
@@ -77,4 +68,33 @@ class MeetingSerializer(serializers.ModelSerializer):
             'medecin',
             'meeting_datetime',
             'during'
+        ]
+
+
+class PatientSerializer(serializers.ModelSerializer):
+    # ça c'est pour qu'il puisse s'afficher comme information plus clair 
+    medecins = MedecinSerializer(many=True, read_only=True)
+    prescriptions = PrescriptionSerializer(many=True, read_only=True)
+    medicaments = MedicamentSerializer(source='medicament_set', many=True, read_only=True)
+    meetings = MeetingSerializer(source='meeting_set', many=True, read_only=True)
+
+
+
+
+    class Meta:
+        model = Patient
+        fields = [
+             'id',
+            'name',
+            'age',
+            'sexe',
+            'adress',
+            'num_tel',
+            'email',
+            'nationalite',
+            'photo_profil',
+            'medecins',
+            'prescriptions',
+            'medicaments',
+            'meetings',
         ]
