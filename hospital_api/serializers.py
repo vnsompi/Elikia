@@ -14,7 +14,7 @@ class PatientSerializer(serializers.ModelSerializer):
             'adress',
             'num_tel',
             'email',
-            'nationaalite',
+            'nationalite',
             'photo_profil'
         ]
         
@@ -48,12 +48,15 @@ class MedicamentSerializer(serializers.ModelSerializer):
             'medecin'
         ]
 class PrescriptionSerializer(serializers.ModelSerializer):
+     medecins = serializers.StringRelatedField(many=True)
+     medicaments = serializers.StringRelatedField(many=True)
 
-    class Meta:
+     class Meta:
         model = Prescription
         fields = [
             
             'name',
+            'medecins',
             'date_prescription',
             'diagnostics',
             'general_instr',

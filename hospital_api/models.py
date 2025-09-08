@@ -14,6 +14,29 @@ class Patient(models.Model):
     ('F', 'Féminin'),
     ('A', 'Autre'),
 ]
+    NATIONALITES_CHOICES = [
+    ('FR', 'Français'),
+    ('CD', 'Congolais'),
+    ('CM', 'Camerounais'),
+    ('CI', 'Ivoirien'),
+    ('SN', 'Sénégalais'),
+    ('DZ', 'Algérien'),
+    ('MA', 'Marocain'),
+    ('TN', 'Tunisien'),
+    ('US', 'Américain'),
+    ('GB', 'Britannique'),
+    ('DE', 'Allemand'),
+    ('IT', 'Italien'),
+    ('ES', 'Espagnol'),
+    ('CN', 'Chinois'),
+    ('JP', 'Japonais'),
+    ('IN', 'Indien'),
+    ('BR', 'Brésilien'),
+    ('RU', 'Russe'),
+    ('ZA', 'Sud-Africain'),
+    ('CA', 'Canadien'),
+]
+
 
     name = models.CharField(max_length=255)
     age = models.IntegerField()
@@ -21,7 +44,7 @@ class Patient(models.Model):
     adress= models.TextField()
     num_tel = models.IntegerField()
     email = models.EmailField(max_length=254, unique=True)
-    nationaalite = models.CharField(max_length=100)
+    nationalite = models.CharField(max_length=100, choices=NATIONALITES_CHOICES)
     photo_profil = models.ImageField(upload_to='photos_profils/',
         null=True,
         blank=True,
@@ -56,11 +79,37 @@ class Medecin(models.Model):
     ('KI', 'Kikongo'),
     ('KG', 'Kiganda'),
 ]
+    
+    SPECIALITES_CHOICES = [
+    ('GP', 'Médecin généraliste'),
+    ('CD', 'Cardiologue'),
+    ('NE', 'Neurologue'),
+    ('PD', 'Pédiatre'),
+    ('GY', 'Gynécologue'),
+    ('OR', 'ORL (Oto-Rhino-Laryngologiste)'),
+    ('DE', 'Dermatologue'),
+    ('PS', 'Psychiatre'),
+    ('PY', 'Psychologue'),
+    ('CH', 'Chirurgien'),
+    ('AN', 'Anesthésiste'),
+    ('RA', 'Radiologue'),
+    ('EN', 'Endocrinologue'),
+    ('GA', 'Gastro-entérologue'),
+    ('HE', 'Hématologue'),
+    ('ON', 'Oncologue'),
+    ('OP', 'Ophtalmologue'),
+    ('UR', 'Urologue'),
+    ('NEP', 'Néphrologue'),
+    ('RH', 'Rhumatologue'),
+    ('ID', 'Infectiologue'),
+    ('PU', 'Pneumologue'),
+]
+
 
 
     matricule = models.IntegerField()
     name = models.CharField(max_length=100)
-    specialite = models.CharField(max_length=100)
+    specialite = models.CharField(max_length=10, choices=SPECIALITES_CHOICES)
     email = models.EmailField(max_length=254, unique=True)
     num_tel = models.IntegerField()
     adress_cabinet= models.TextField()
@@ -174,10 +223,14 @@ class Prescription(models.Model):
      date_prescription = models.DateField()
      diagnostics = models.CharField(max_length= 9, choices=DIAGNOSTIC_CHOICES)
      general_instr = models.TextField()
-     medicament = models.ForeignKey(Medicament, on_delete=models.CASCADE, related_query_name="Prescription" )
+     medecins = models.ManyToManyField(Medecin)
      document_associe = models.FileField(upload_to='documents/')
      nmbre_renouvellable = models.IntegerField()
      date_expiration = models.DateField()
+
+     def __str__(self):
+        return f"Prescription de {self.name}"
+
 
 
 
